@@ -11,8 +11,8 @@ namespace Summative_Game_Project
         {
 
             InitializeComponent();
-            EngineObj = new GameEngine(10);
-            UpdateDisplay();
+            EngineObj = new GameEngine(10 , 3);
+           // UpdateDisplay();
             this.KeyPreview = true;
             //this.KeyDown +=  Form1_keyDown;
             UpdateDisplay();
@@ -22,6 +22,7 @@ namespace Summative_Game_Project
         private void Form1_keyDown(object sender, KeyEventArgs e)
         {
             bool moved = false;
+            bool actionTaken = false;
             
             if (e.KeyCode == Keys.W)
             {
@@ -44,10 +45,34 @@ namespace Summative_Game_Project
             {
                 UpdateDisplay();
             }
+            if (e.KeyCode == Keys.Up)
+            {
+                 actionTaken = EngineObj.TriggerAttack(Direction.Up);
+            }
+            else if (e.KeyCode == Keys.Down)
+            {
+                actionTaken = EngineObj.TriggerAttack(Direction.Down);
+
+            }
+            else if (e.KeyCode == Keys.Left)
+            {
+                actionTaken = EngineObj.TriggerAttack(Direction.Left);
+            }
+            else if (e.KeyCode == Keys.Right)
+            {
+                actionTaken = EngineObj.TriggerAttack(Direction.Right);
+            }
+            if (actionTaken)
+            {
+                UpdateDisplay();
+            }
+
+
         }
              private void UpdateDisplay()
         {
             lblDisplay.Text = EngineObj.ToString();
+            HpLbl.Text = EngineObj.herostats;
         }
     }
      

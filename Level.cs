@@ -9,12 +9,14 @@ using System.Threading.Tasks;
 
 namespace Summative_Game_Project
 {
-    class Level
+    public class Level
     {
         private Tile[,] TileArr;
+        private EnemyTile[] Enemies;
+        private PickupTile[] pickups;
         private int Width;
         private int Height;
-        private  Random rand = new Random();
+        private Random rand = new Random();
         private HeroTile hero;
         private ExitTile exit;
 
@@ -30,7 +32,15 @@ namespace Summative_Game_Project
         {
             get { return exit; }
         }
+        public EnemyTile[] GetEnemies
+        {
+            get { return Enemies; }
 
+        }
+        public PickupTile[] GetPickups
+        {
+            get { return pickups; }
+        }
 
         public int GetWidth
         {
@@ -40,7 +50,7 @@ namespace Summative_Game_Project
         {
             get { return Height; }
         }
-       
+
 
         // game object enums
         public enum TileType
@@ -48,38 +58,58 @@ namespace Summative_Game_Project
             Empty,
             Wall,
             Hero,
-            Exit
+            Exit,
+            Enemy,
+            Pickup
         }
-       
 
-        public Level(int Width ,int Height, HeroTile existiinghero = null)
+
+        public Level(int Width, int Height, int NumEnimies,int numPickups, HeroTile existiinghero = null)
         {
             this.Width = Width;
-            
+
             this.Height = Height;
 
-           
+
             TileArr = new Tile[Width, Height];
             InitializeTiles();
             // places hero
+            if(existiinghero != null )
             hero = existiinghero;
-           
+
             Position heroPos = GetRandomPosition();
             Tile heroTile = CreateTile(TileType.Hero, heroPos, hero);
             hero = (HeroTile)heroTile;
             TileArr[heroPos.getX(), heroPos.GetY()] = heroTile;
-           
-            
-           // place exit
+
+
+            // place exit
             Position exitpos = GetRandomPosition();
             Tile exitTile = CreateTile(TileType.Exit, exitpos);
             exit = (ExitTile)exitTile;
             TileArr[exitpos.getX(), exitpos.GetY()] = exitTile;
-          
+            // PLACE ENEMIES
+            Enemies = new EnemyTile[NumEnimies];
+            for (int i = 0; i < NumEnimies; i++)
+            {
+                Position enempos = GetRandomPosition();
+                Tile enemytile = CreateTile(TileType.Enemy, enempos);
+                Enemies[i] = (EnemyTile)enemytile;
+                TileArr[enempos.getX(), enempos.GetY()] = enemytile;
+            }
+            // places pickups
+            pickups = new PickupTile[numPickups];
+            for (int i = 0; i < numPickups; i++)
+            {
+                Position pickuppos = GetRandomPosition();
+                Tile pickuptile = CreateTile(TileType.Pickup, pickuppos);
+                pickups[i] = (PickupTile)pickuptile;
+                TileArr[pickuppos.getX(), pickuppos.GetY()] = pickuptile;
+            }
         }
-      
-        
-        private Tile CreateTile(TileType TypeOfTyle, Position position , HeroTile existinghero = null)
+
+
+        private Tile CreateTile(TileType TypeOfTyle, Position position, HeroTile existinghero = null)
         {
             Tile tile = null; ;
             switch (TypeOfTyle)
@@ -91,7 +121,7 @@ namespace Summative_Game_Project
                     tile = new WallTile(position);
                     break;
                 case TileType.Hero:
-                   if(existinghero == null)
+                    if (existinghero == null)
                     {
                         return new HeroTile(position);
                     }
@@ -105,21 +135,27 @@ namespace Summative_Game_Project
                 case TileType.Exit:
                     tile = new ExitTile(position);
                     break;
-              default:
-                  throw new ArgumentException("upnsopurted tile type");
+                case TileType.Enemy:
+                    tile = new GruntTile(position);
+                    break;
+                case TileType.Pickup:
+                    tile = new HealthPickupTile(position);
+                    break;
+                default:
+                    throw new ArgumentException("upnsopurted tile type");
             }
-          
-            TileArr[position.getX(), position.GetY()] = tile; 
+
+            TileArr[position.getX(), position.GetY()] = tile;
             return tile;
         }
-      
 
-        
+
+
         private Tile CreateTile(TileType TypeOfTyle, int x, int y)
         {
             Position position = new Position(x, y);
             return CreateTile(TypeOfTyle, position);
-            
+
         }
         private void InitializeTiles() // SETS UP  TILE 
         {
@@ -137,26 +173,26 @@ namespace Summative_Game_Project
                     {
                         CreateTile(TileType.Empty, x, y);
                     }
-                   
+
 
                 }
             }
         }
-               private Position GetRandomPosition()
+        private Position GetRandomPosition()
         {
             Position pos = null;
             int x, y;
-           
+
             while (true)
             {
                 x = rand.Next(1, Width - 1);
-               y = rand.Next(1, Height - 1);
+                y = rand.Next(1, Height - 1);
                 if (TileArr[x, y] is EmptyTile)
                 {
-                   return new Position(x,y);
-                   
+                    return new Position(x, y);
+
                 }
-                
+
             }
             return pos;
 
@@ -168,7 +204,7 @@ namespace Summative_Game_Project
             {
                 for (int y = 0; y < Height; y++)
                 {
-                    levelBuilder.Append(TileArr[x,y].Display);
+                    levelBuilder.Append(TileArr[x, y].Display);
                 }
                 levelBuilder.Append("\n");
             }
@@ -185,11 +221,28 @@ namespace Summative_Game_Project
             TileArr[a.getX(), a.GetY()].position = a;
             TileArr[b.getX(), b.GetY()].position = b;
 
-           
+
 
 
 
         }
-       
+        public void ReplaceTile(Position pos, Tile newtile)
+        {
+            TileArr[pos.getX(), pos.GetY()] = newtile;
+          
+        }
+        public void UpdateVission()
+        {
+            hero?.UpdateVision(this);
+            if (hero != null)
+            {
+                for (int i = 0; i < Enemies.Length; i++)
+                {
+                    Enemies[i]?.UpdateVision(this);
+                }
+            }
+
+
+        }
     }
 }

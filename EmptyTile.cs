@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Summative_Game_Project
 {
-    class EmptyTile : Tile
+   public class EmptyTile : Tile
     {
        
         public override char Display

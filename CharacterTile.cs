@@ -6,10 +6,10 @@ using System.Threading.Tasks;
 
 namespace Summative_Game_Project
 {
-   abstract class CharacterTile : Tile
+  public abstract class CharacterTile : Tile
     {
-        private int Hp;
-        private int MaxHp;
+        public int Hp;
+        public int MaxHp;
         private int Ap;
         public Tile[] charVision;
 
@@ -100,6 +100,14 @@ namespace Summative_Game_Project
                 {
                     return true;
                 }
+            }
+        }
+        public void Heal(int amount)
+        {
+            Hp += amount;
+            if(Hp > MaxHp)
+            {
+                Hp = MaxHp;
             }
         }
     }

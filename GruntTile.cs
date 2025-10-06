@@ -10,9 +10,9 @@ namespace Summative_Game_Project
     {
         private static Random rand = new Random();
         //constructor
-        public GruntTile(Position position) : base(position, 10, 1, 10)
+        public GruntTile(Position position) : base(position ,10,1,10)
         {
-
+           
         }
         public override char Display
         {
@@ -59,14 +59,14 @@ namespace Summative_Game_Project
             }
             int choice = rand.Next(emptyTiles.Length);
             moveTile = emptyTiles[choice];
-            return true;
-
-
+             return true;
+            
+            
         }
         public override CharacterTile[] GetTargets()
         {
             int heroCount = 0;
-            for (int i = 0; i < charVision.Length; i++)
+            for (int i = 0; i < charVision.Length; i++) 
             {
                 Tile tile = charVision[i];
                 if (tile != null && tile is HeroTile)
@@ -80,7 +80,7 @@ namespace Summative_Game_Project
             }
             CharacterTile[] targets = new CharacterTile[heroCount];
             int index = 0;
-            for (int i = 0; i < charVision.Length; i++)
+            for(int i =0; i < charVision.Length; i++)
             {
                 Tile tile = charVision[i];
                 if (tile != null && tile is HeroTile)
@@ -88,7 +88,7 @@ namespace Summative_Game_Project
                     targets[index] = (CharacterTile)tile;
                     index++;
                 }
-
+                
             }
             return targets;
         }

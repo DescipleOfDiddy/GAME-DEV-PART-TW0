@@ -6,14 +6,14 @@ using System.Threading.Tasks;
 
 namespace Summative_Game_Project
 {
-    public abstract class PickupTile : Tile
+   public abstract class PickupTile : Tile
     {
-        public PickupTile(Position pos) : base(pos)
+        public PickupTile(Position pos): base(pos)
         {
 
         }
         public abstract void ApplyEffect(CharacterTile target);
-
-
+        
+        
     }
 }

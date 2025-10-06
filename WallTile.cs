@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Summative_Game_Project
 {
-    class WallTile : Tile
+   public class WallTile : Tile
     {
         public WallTile(Position position) : base(position) // constructor for wall tile class
         {

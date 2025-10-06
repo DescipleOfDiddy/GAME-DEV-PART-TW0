@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Summative_Game_Project
 {
-    class HeroTile : CharacterTile
+ public   class HeroTile : CharacterTile
     {
         public HeroTile(Position position) : base(position, 40, 5, 40)
         {
@@ -30,5 +30,6 @@ namespace Summative_Game_Project
 
         }
        
+
     }
 }

@@ -1,6 +1,6 @@
 ﻿namespace Summative_Game_Project
 {
-    class ExitTile : Tile
+   public class ExitTile : Tile
     {
         public ExitTile(Position position) : base(position)
         {

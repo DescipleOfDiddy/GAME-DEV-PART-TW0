@@ -29,6 +29,7 @@
         private void InitializeComponent()
         {
             lblDisplay = new Label();
+            HpLbl = new Label();
             SuspendLayout();
             // 
             // lblDisplay
@@ -43,11 +44,21 @@
             lblDisplay.TabIndex = 0;
             lblDisplay.Text = "label1";
             // 
+            // HpLbl
+            // 
+            HpLbl.AutoSize = true;
+            HpLbl.Location = new Point(683, 37);
+            HpLbl.Name = "HpLbl";
+            HpLbl.Size = new Size(50, 20);
+            HpLbl.TabIndex = 1;
+            HpLbl.Text = "label1";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(HpLbl);
             Controls.Add(lblDisplay);
             Name = "Form1";
             Text = "Form1";
@@ -59,5 +70,6 @@
         #endregion
 
         private Label lblDisplay;
+        private Label HpLbl;
     }
 }

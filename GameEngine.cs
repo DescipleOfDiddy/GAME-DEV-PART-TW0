@@ -6,14 +6,16 @@ using System.Threading.Tasks;
 
 namespace Summative_Game_Project
 {
-    class GameEngine
+  public  class GameEngine
     {
         public Level curlvl;
         private int NoOfLvls;
         private Random Roll ;
         HeroTile hero;
         private Gamestate curState;
-        private int curlvlnum;
+        private int curlvlnum = 1;
+        private int succesfullHeroMoves = 0;
+        
 
         private const int MIN_SIZE = 10;
         private const int MAX_SIZE = 20;
@@ -21,48 +23,78 @@ namespace Summative_Game_Project
         {
             get { return curState; }
         }
+        public string herostats 
+        {
+            get
+            {
+                if (hero != null)
+                {
+                    return "HP:" + hero.Hp;
+                }
+                return "no hero";
+            }
+        }
 
 
-        public GameEngine(int NoOfLvls)
+        public GameEngine(int NoOfLvls , int numEnemies)
         {
             this.NoOfLvls = NoOfLvls;
             Roll = new Random();
             curlvlnum = 1;
+           loadLevel();
+           
+
+        }
+        public void loadLevel(HeroTile existingHero = null)
+        {
             int width = Roll.Next(MIN_SIZE, MAX_SIZE + 1);
             int height = Roll.Next(MIN_SIZE, MAX_SIZE + 1);
-            curlvl = new Level(width, height);
+            curlvl = new Level(width, height, curlvlnum, 1,existingHero );
             hero = curlvl.GetHero;
             if (hero != null)
             {
                 hero.UpdateVision(curlvl);
             }
-            
+            curState = Gamestate.inProgress;
+
+
         }
         public void Nextlvl() // MOVES THE GAME TO THE NEXT LEVEL
         {
             curlvlnum++;
             HeroTile saveHero = hero;
-            int width = Roll.Next(MIN_SIZE, MAX_SIZE + 1); // SET THE  WIDTH OF THE  NEXTLEVEL
-            int height = Roll.Next(MIN_SIZE, MAX_SIZE + 1); // SET THE HEIGHT OF THE NEXTLEVEL
-            curlvl = new Level(width, height, saveHero);
-            hero = curlvl.GetHero; 
             if (hero != null)  // CHECKS IF THERE IS A HERO ON SCREEN
             {
+                hero = saveHero;
                 hero.UpdateVision(curlvl);
+              
             }
             if (curlvlnum > NoOfLvls) // ENDS THE GAME IF CURRENT LEVEL EXCEEDS THE TOTAL NUMBER OF LEVELS
             {
                 curState = Gamestate.complete;
             }
+            loadLevel(hero);
         }
 
         public bool TriggerMovement(Direction direction)
         {
-        return  MoveHero(direction);
+            if (curState == Gamestate.Gameover) return false;
+            bool moved = MoveHero(direction);
+            if (moved)
+            {
+                succesfullHeroMoves++;
+
+                if (succesfullHeroMoves % 2 == 0)
+                {
+                    MoveEnemies();
+                }
+                curlvl.UpdateVission();
+            }
+            return moved;
         }
         private bool MoveHero(Direction direction) // METHOD TO CHECK IF HERO CAN MOVE
         {
-          //  Console.WriteLine("moving in " + direction); DEBUGGING CHECKING IF HERO IS MOVING
+        
             if (hero == null) // CHECKS IF THERES A HERO ON SCREEN
             {
                 return false;
@@ -118,17 +150,56 @@ namespace Summative_Game_Project
 
                 }
             }
-            if(!(targetTile is EmptyTile))
+    
+
+            if (targetTile is PickupTile pickup)
             {
-                return false;
+                pickup.ApplyEffect(hero);
+                curlvl.ReplaceTile(targetTile.position, new EmptyTile(targetTile.position));
+                curlvl.SwopTiles(hero.position, targetTile.position);
+                curlvl.UpdateVission();
+                return true;
             }
-            curlvl.SwopTiles(hero.position, targetTile.position);
-            hero.UpdateVision(curlvl);
-            return true;
+            if (targetTile is EmptyTile)
+            {
+                curlvl.SwopTiles(hero.position, targetTile.position);
+                hero.UpdateVision(curlvl);
+
+                return true;
+            }
+           
+            return false;
         }
        
+        private void MoveEnemies()
+        {
+            EnemyTile[] enemies = curlvl.GetEnemies;
 
-       
+            if (enemies == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                EnemyTile enemy = enemies[i];
+
+                if (enemy == null || enemy.isDead)
+                {
+                    continue; // skip dead enemies
+                }
+
+                Tile moveTile;
+                bool canMove = enemy.GetMove(out moveTile);
+
+                if (canMove && moveTile != null)
+                {
+                    curlvl.SwopTiles(enemy.position, moveTile.position);
+                }
+            }
+        }
+
+
         public override string ToString()
         {
 
@@ -142,10 +213,77 @@ namespace Summative_Game_Project
             }
             else if(curState == Gamestate.Gameover)
             {
-                return "games over lol";
+                return "games over lol you suck";
             }
             return "you shouldnt see this";
                 
+        }
+
+        private bool HeroAttack(Direction direction)
+        {
+            if (hero == null || hero.charVision == null || hero.charVision.Length < 4)
+            {
+                return false;
+            }
+            int pos = Convert.ToInt32(direction);
+            Tile targetTile = hero.charVision[pos];
+            if(targetTile == null)
+            {
+                return false;
+            }
+            if(targetTile is CharacterTile characterTarget)
+            {
+                hero.Attact(characterTarget);
+                return true;
+            }
+            return false;
+        }
+        public bool TriggerAttack(Direction direction)
+        {
+            if (curState == Gamestate.Gameover) return false;
+            bool heroAttacked = HeroAttack(direction);
+            if (heroAttacked)
+            {
+                EnemyAttack();
+                
+            }
+            if (hero != null && hero.isDead)
+            {
+                curState = Gamestate.Gameover;
+            }
+            return heroAttacked;
+
+
+
+
+
+        }
+        private void EnemyAttack()
+        {
+            if (curlvl == null|| curlvl.GetEnemies == null)
+            {
+                return;
+            }
+            foreach (EnemyTile enemy in curlvl.GetEnemies)
+            {
+                if (enemy == null|| enemy.isDead)
+                {
+
+                    continue;
+                }
+                CharacterTile[] targets = enemy.GetTargets();
+                if (targets != null)
+                {
+                   foreach(CharacterTile target in targets)
+                    {
+                        if (target != null)
+                        {
+                            enemy.Attact(target);
+                        }
+                   }   
+                }
+            }
+
         }
     }
 }
